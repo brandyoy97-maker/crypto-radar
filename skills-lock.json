@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "skills": {
+    "okx-agentic-wallet": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "01c67de1e1e8eff379f8bf6992d251b5db2945c241e68fa08e72dc741b42133d"
+    },
+    "okx-audit-log": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "c389ce676b2ddc2cd18319d01d8d8b56d58b45a9aaff756bc12dc38266c85395"
+    },
+    "okx-defi-invest": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "bdedab71eca9467b717e80d4de1a2a71b980ed979fe9b246c881ff8c22a47214"
+    },
+    "okx-defi-portfolio": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "fcb3b156ab1006dc95ef971b94169ce6ce9809ef19b229370d2e6606286079ba"
+    },
+    "okx-dex-market": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "092f4266170b34d396f3556a0c1eaa1d83100d0677f86221b0b145f335c28ab7"
+    },
+    "okx-dex-signal": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "55694a5283a506172998bb6297ed6b04933764fb209714531be7ce99302d52c3"
+    },
+    "okx-dex-swap": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "2abbc48819f182c8b6f4161447535f15fff1006cac1809f11dd24b516621aff7"
+    },
+    "okx-dex-token": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "3f930dce4512cd9791c3757fcf50615a9ce82b9ce805babf732abffcbe4a918b"
+    },
+    "okx-dex-trenches": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "edcb387911672612cfc781eef5e29690bb2966315f78f9831497237393aa5d9e"
+    },
+    "okx-dex-ws": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "abbcf9f4851584d7caa632a3cef5d75dffc5927c91272541c0b5dc6f2728f2b0"
+    },
+    "okx-onchain-gateway": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "9e6229cf121db3cfab2cee3b8f09d878492065ed1ea417f31c8bb6d7d2080fba"
+    },
+    "okx-security": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "16efd1643e4c5c385079859a93c36014f820fc41ce75b45b862f5b59f41a2150"
+    },
+    "okx-wallet-portfolio": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "165c75f5e7adf27943bcd8c0e85c34d5471936a1fea7b297c01ebae9cfa87172"
+    },
+    "okx-x402-payment": {
+      "source": "okx/onchainos-skills",
+      "sourceType": "github",
+      "computedHash": "c61cedbc8a1d3a1b4cb0d6dcbb78bbe276045ce5e6ca7f8f16f0b36b531d4af4"
+    }
+  }
+}

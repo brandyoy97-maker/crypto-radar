@@ -1,0 +1,20 @@
+{
+  "name": "meme-coin-radar",
+  "version": "3.0.0",
+  "description": "妖币监控雷达 v3.0 — 两层扫描架构 (OKX 免费轻扫 + Surf 深度评分 + LLM 事件推理)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node src/index.js --once",
+    "health": "node -e \"import('./src/config.js').then(m => m.getConfig()).then(c => console.log('Config OK:', JSON.stringify(c.scanInterval)))\""
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "node-schedule": "^2.1.1"
+  }
+}

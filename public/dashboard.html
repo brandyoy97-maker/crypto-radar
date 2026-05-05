@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妖币监控雷达 v3.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-void: #020408;
+  --bg-panel: #060a10;
+  --bg-card: #0a0f18;
+  --bg-card-hover: #0e1420;
+  --border-dim: #0f1a2a;
+  --border-mid: #162040;
+  --border-glow: #1a3a6a;
+  --neon-green: #00ff88;
+  --neon-cyan: #00e5ff;
+  --neon-amber: #ffaa00;
+  --neon-red: #ff0040;
+  --neon-pink: #ff0066;
+  --neon-purple: #b400ff;
+  --text-bright: #ffffff;
+  --text-mid: #7090b0;
+  --text-dim: #2a4060;
+  --glow-green: 0 0 10px rgba(0,255,136,0.4), 0 0 30px rgba(0,255,136,0.1);
+  --glow-cyan: 0 0 10px rgba(0,229,255,0.4), 0 0 30px rgba(0,229,255,0.1);
+  --glow-amber: 0 0 10px rgba(255,170,0,0.4), 0 0 30px rgba(255,170,0,0.1);
+  --glow-red: 0 0 10px rgba(255,0,64,0.4), 0 0 30px rgba(255,0,64,0.1);
+  --glow-pink: 0 0 10px rgba(255,0,102,0.4), 0 0 30px rgba(255,0,102,0.1);
+  --glow-purple: 0 0 10px rgba(180,0,255,0.4), 0 0 30px rgba(180,0,255,0.1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scrollbar-width:thin;scrollbar-color:var(--border-mid) var(--bg-void)}
+
+body{
+  font-family:'Rajdhani','Share Tech Mono',monospace;
+  background:var(--bg-void);
+  color:var(--text-mid);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* Grid background */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background:
+    linear-gradient(rgba(0,229,255,0.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,0.02) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+
+/* Scanlines */
+body::after{
+  content:'';position:fixed;inset:0;z-index:9998;
+  background:repeating-linear-gradient(0deg,transparent,transparent 1px,rgba(0,0,0,0.06) 1px,rgba(0,0,0,0.06) 2px);
+  pointer-events:none;
+  animation:scanline-scroll 8s linear infinite;
+}
+@keyframes scanline-scroll{from{background-position:0 0}to{background-position:0 100px}}
+
+/* ── Header ── */
+.hdr{
+  position:sticky;top:0;z-index:100;
+  background:linear-gradient(180deg,rgba(2,4,8,0.98),rgba(2,4,8,0.92));
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border-dim);
+  padding:0 28px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.hdr::after{
+  content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent 5%,var(--neon-cyan) 20%,var(--neon-green) 50%,var(--neon-cyan) 80%,transparent 95%);
+  opacity:0.5;
+  animation:hdr-line 3s ease-in-out infinite alternate;
+}
+@keyframes hdr-line{from{opacity:0.3}to{opacity:0.7}}
+
+.hdr-brand{display:flex;align-items:center;gap:16px}
+.hdr-icon{
+  width:36px;height:36px;
+  border:1px solid rgba(0,229,255,0.3);
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  background:rgba(0,229,255,0.05);
+  box-shadow:var(--glow-cyan);
+  animation:icon-pulse 4s ease-in-out infinite;
+}
+@keyframes icon-pulse{0%,100%{box-shadow:var(--glow-cyan)}50%{box-shadow:0 0 20px rgba(0,229,255,0.6),0 0 40px rgba(0,229,255,0.2)}}
+
+.hdr-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:18px;font-weight:900;letter-spacing:3px;
+  color:var(--text-bright);
+  text-transform:uppercase;
+}
+.hdr-title .alt{color:var(--neon-cyan);text-shadow:var(--glow-cyan)}
+.hdr-ver{
+  font-family:'Orbitron',sans-serif;
+  font-size:9px;font-weight:700;
+  color:var(--neon-green);
+  background:rgba(0,255,136,0.08);
+  border:1px solid rgba(0,255,136,0.2);
+  border-radius:4px;padding:3px 8px;
+  text-shadow:var(--glow-green);
+}
+
+.hdr-r{
+  display:flex;gap:24px;align-items:center;
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--text-dim);
+}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;
+  background:var(--neon-green);
+  box-shadow:var(--glow-green);
+  animation:dot-blink 2s ease-in-out infinite;
+}
+.status-dot.off{background:var(--neon-red);box-shadow:var(--glow-red);animation:none}
+@keyframes dot-blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.hdr-metric{display:flex;align-items:center;gap:6px}
+.hdr-metric .label{color:var(--text-dim)}
+.hdr-metric .val{color:var(--neon-cyan);text-shadow:var(--glow-cyan);font-weight:700}
+
+/* ── Stats Grid ── */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:1px;
+  background:var(--border-dim);
+  border-bottom:1px solid var(--border-dim);
+  position:relative;z-index:1;
+}
+.stat{
+  background:var(--bg-void);
+  padding:16px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.stat::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--stat-glow,var(--text-dim));
+  opacity:0.5;
+}
+.stat::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,var(--stat-glow,var(--text-dim)),transparent);
+  opacity:0.15;
+}
+.stat-label{
+  font-family:'Orbitron',sans-serif;
+  font-size:8px;font-weight:700;
+  color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:1.5px;
+  margin-bottom:8px;
+}
+.stat-value{
+  font-family:'Orbitron',sans-serif;
+  font-size:26px;font-weight:900;
+  font-variant-numeric:tabular-nums;
+  color:var(--stat-color,var(--text-mid));
+  text-shadow:var(--stat-shadow,none);
+}
+.stat-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;color:var(--text-dim);margin-top:4px;
+}
+
+/* ── Tabs ── */
+.tabs{
+  display:flex;gap:0;
+  padding:0 28px;
+  background:var(--bg-void);
+  border-bottom:1px solid var(--border-dim);
+  position:relative;z-index:1;
+}
+.tab{
+  font-family:'Orbitron',sans-serif;
+  padding:14px 22px;
+  font-size:10px;font-weight:700;
+  color:var(--text-dim);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all 0.3s;
+  text-transform:uppercase;letter-spacing:1px;
+  position:relative;
+}
+.tab:hover{color:var(--text-mid)}
+.tab.act{
+  color:var(--neon-cyan);
+  border-bottom-color:var(--neon-cyan);
+  text-shadow:var(--glow-cyan);
+}
+.tab-count{
+  font-family:'Share Tech Mono',monospace;
+  display:inline-block;margin-left:8px;
+  font-size:9px;padding:1px 6px;border-radius:3px;
+  background:var(--border-dim);color:var(--text-dim);
+}
+.tab.act .tab-count{background:rgba(0,229,255,0.1);color:var(--neon-cyan);border:1px solid rgba(0,229,255,0.2)}
+
+/* ── Main Content ── */
+.main{padding:16px 28px 40px;position:relative;z-index:1}
+.panel{display:none}.panel.act{display:block}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.toolbar-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:11px;font-weight:700;
+  color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:2px;
+}
+.btn{
+  font-family:'Orbitron',sans-serif;
+  background:transparent;color:var(--neon-cyan);
+  border:1px solid rgba(0,229,255,0.3);
+  border-radius:4px;padding:6px 16px;
+  font-size:9px;font-weight:700;cursor:pointer;
+  text-transform:uppercase;letter-spacing:1px;
+  transition:all 0.3s;
+}
+.btn:hover{
+  background:rgba(0,229,255,0.08);
+  border-color:var(--neon-cyan);
+  box-shadow:var(--glow-cyan);
+}
+
+/* ── Token Card ── */
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border-dim);
+  border-radius:6px;
+  margin-bottom:4px;
+  overflow:hidden;
+  transition:all 0.3s;
+  position:relative;
+}
+.card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--card-accent,var(--text-dim));
+  box-shadow:0 0 8px var(--card-accent,var(--text-dim));
+  opacity:0.6;
+}
+.card:hover{
+  border-color:var(--border-mid);
+  background:var(--bg-card-hover);
+}
+.card:hover::before{opacity:1}
+
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;
+  border-bottom:1px solid rgba(15,26,42,0.5);
+}
+.card-head-l{display:flex;align-items:center;gap:12px}
+.card-head-r{display:flex;align-items:center;gap:10px}
+
+/* Grade badge */
+.grade{
+  font-family:'Orbitron',sans-serif;
+  width:30px;height:30px;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:12px;
+  text-transform:uppercase;
+}
+.grade-S{background:rgba(255,0,64,0.1);color:var(--neon-red);border:1px solid rgba(255,0,64,0.3);text-shadow:var(--glow-red)}
+.grade-A{background:rgba(255,170,0,0.1);color:var(--neon-amber);border:1px solid rgba(255,170,0,0.3);text-shadow:var(--glow-amber)}
+.grade-B{background:rgba(0,255,136,0.08);color:var(--neon-green);border:1px solid rgba(0,255,136,0.2);text-shadow:var(--glow-green)}
+.grade-C{background:var(--bg-card);color:var(--text-dim);border:1px solid var(--border-dim)}
+.grade-T1{background:rgba(0,229,255,0.08);color:var(--neon-cyan);border:1px solid rgba(0,229,255,0.2);text-shadow:var(--glow-cyan)}
+
+.symbol{
+  font-family:'Orbitron',sans-serif;
+  font-size:14px;font-weight:800;
+  color:var(--text-bright);
+  letter-spacing:1px;
+}
+.price{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:var(--text-dim);margin-left:4px;
+}
+.change{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:3px;
+}
+.change.up{color:var(--neon-green);background:rgba(0,255,136,0.08);text-shadow:var(--glow-green)}
+.change.down{color:var(--neon-red);background:rgba(255,0,64,0.08);text-shadow:var(--glow-red)}
+
+/* Tags */
+.tag{
+  font-family:'Share Tech Mono',monospace;
+  display:inline-block;padding:2px 8px;border-radius:3px;
+  font-size:9px;font-weight:700;letter-spacing:0.5px;
+}
+.tag-anomaly{background:rgba(255,0,64,0.1);color:var(--neon-red);border:1px solid rgba(255,0,64,0.2);text-shadow:var(--glow-red)}
+.tag-anomaly.warn{background:rgba(255,170,0,0.1);color:var(--neon-amber);border:1px solid rgba(255,170,0,0.2);text-shadow:var(--glow-amber)}
+.tag-phase{background:rgba(0,229,255,0.08);color:var(--neon-cyan);border:1px solid rgba(0,229,255,0.15)}
+.tag-sm{background:rgba(180,0,255,0.08);color:var(--neon-purple);border:1px solid rgba(180,0,255,0.2);text-shadow:var(--glow-purple)}
+.tag-sm.strong{background:rgba(0,255,136,0.08);color:var(--neon-green);border:1px solid rgba(0,255,136,0.2);text-shadow:var(--glow-green)}
+.tag-risk{background:rgba(255,0,64,0.1);color:var(--neon-red);border:1px solid rgba(255,0,64,0.2);text-shadow:var(--glow-red)}
+.tag-risk.med{background:rgba(255,170,0,0.1);color:var(--neon-amber);border:1px solid rgba(255,170,0,0.2);text-shadow:var(--glow-amber)}
+.tag-news{background:rgba(255,170,0,0.1);color:var(--neon-amber);border:1px solid rgba(255,170,0,0.2)}
+
+/* Score */
+.score{
+  font-family:'Orbitron',sans-serif;
+  font-size:22px;font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Progress bar */
+.progress{height:2px;background:var(--border-dim);margin:0 18px}
+.progress-fill{height:100%;transition:width 0.6s ease}
+
+/* Card body */
+.card-body{
+  padding:10px 18px 14px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:10px 16px;
+}
+.module{}
+.module-head{
+  font-family:'Orbitron',sans-serif;
+  font-size:8px;font-weight:700;
+  color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:1px;
+  padding-bottom:4px;
+  border-bottom:1px solid var(--border-dim);
+  margin-bottom:4px;
+  display:flex;justify-content:space-between;
+}
+.module-head .ms{color:var(--text-dim)}
+.module-row{
+  display:flex;justify-content:space-between;
+  font-size:11px;line-height:1.8;
+}
+.module-row .k{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--text-dim);
+}
+.module-row .v{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.v-up{color:var(--neon-green);text-shadow:0 0 6px rgba(0,255,136,0.3)}
+.v-down{color:var(--neon-red);text-shadow:0 0 6px rgba(255,0,64,0.3)}
+.v-warn{color:var(--neon-amber);text-shadow:0 0 6px rgba(255,170,0,0.3)}
+.v-muted{color:var(--text-dim)}
+
+/* ── Push Card ── */
+.push-card{
+  background:var(--bg-card);
+  border:1px solid var(--border-dim);
+  border-radius:6px;
+  padding:14px 18px;
+  margin-bottom:4px;
+  position:relative;
+}
+.push-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  border-radius:6px 0 0 6px;
+}
+.push-card.normal::before{background:var(--neon-amber);box-shadow:var(--glow-amber)}
+.push-card.suspicion::before{background:var(--neon-red);box-shadow:var(--glow-red)}
+.push-card.sm-push::before{background:var(--neon-green);box-shadow:var(--glow-green)}
+.push-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:13px;font-weight:700;
+  color:var(--neon-amber);
+  text-shadow:var(--glow-amber);
+  margin-bottom:6px;
+}
+.push-card.suspicion .push-title{color:var(--neon-red);text-shadow:var(--glow-red)}
+.push-meta{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--text-dim);margin-bottom:8px;
+}
+.push-conclusion{font-size:12px;color:var(--text-mid);line-height:1.6}
+.push-metrics{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}
+.push-metrics span{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim)}
+
+/* ── Chain ── */
+.chain-box{
+  background:var(--bg-card);
+  border:1px solid var(--border-dim);
+  border-radius:6px;
+  padding:18px;
+  margin-bottom:10px;
+}
+.chain-box h3{
+  font-family:'Orbitron',sans-serif;
+  font-size:10px;font-weight:700;
+  color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:1.5px;
+  margin-bottom:12px;
+}
+.chain-row{
+  display:flex;justify-content:space-between;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;padding:4px 0;color:var(--text-dim);
+}
+.chain-row .v{font-weight:700;color:var(--text-mid)}
+
+/* ── CoT ── */
+.cot-card{
+  background:var(--bg-card);
+  border:1px solid var(--border-dim);
+  border-radius:6px;
+  padding:18px;
+  margin-bottom:6px;
+}
+.cot-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cot-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:12px;font-weight:700;
+  color:var(--neon-amber);
+  text-shadow:var(--glow-amber);
+}
+.cot-score{
+  font-family:'Orbitron',sans-serif;
+  font-size:10px;font-weight:700;
+  padding:3px 10px;border-radius:4px;
+  background:rgba(0,229,255,0.08);
+  color:var(--neon-cyan);
+  border:1px solid rgba(0,229,255,0.2);
+  text-shadow:var(--glow-cyan);
+}
+.cot-step{
+  background:var(--bg-void);
+  border:1px solid var(--border-dim);
+  border-radius:4px;
+  padding:8px 14px;
+  margin-bottom:4px;
+}
+.cot-step-label{
+  font-family:'Orbitron',sans-serif;
+  font-size:8px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;
+  color:var(--neon-purple);
+  text-shadow:var(--glow-purple);
+  margin-bottom:3px;
+}
+.cot-step-content{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:var(--text-mid);line-height:1.6;
+}
+.cot-meta{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--text-dim);
+  margin-top:8px;display:flex;gap:16px;
+}
+
+/* ── Footer ── */
+.foot{
+  text-align:center;padding:20px;
+  font-family:'Orbitron',sans-serif;
+  font-size:8px;color:var(--text-dim);
+  border-top:1px solid var(--border-dim);
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+.empty{
+  text-align:center;padding:60px 20px;
+  font-family:'Orbitron',sans-serif;
+  font-size:11px;color:var(--text-dim);
+  letter-spacing:2px;
+}
+
+/* ── Glitch Title Effect ── */
+@keyframes glitch-1{0%,95%{clip-path:inset(0 0 0 0)}96%{clip-path:inset(20% 0 40% 0);transform:translate(-2px)}97%{clip-path:inset(50% 0 10% 0);transform:translate(2px)}98%{clip-path:inset(10% 0 60% 0);transform:translate(-1px)}99%{clip-path:inset(40% 0 20% 0);transform:translate(1px)}100%{clip-path:inset(0 0 0 0)}}
+.hdr-title{animation:glitch-1 6s linear infinite}
+
+/* ── Animations ── */
+@keyframes card-in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.card,.push-card,.cot-card{animation:card-in 0.3s ease}
+
+/* ── Responsive ── */
+@media(max-width:1024px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .card-body{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .card-body{grid-template-columns:1fr}
+  .hdr{padding:0 14px;height:52px}
+  .main{padding:12px 14px 24px}
+  .hdr-title{font-size:13px;letter-spacing:1px}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-icon">&#x26A1;</div>
+    <span class="hdr-title"><span class="alt">DEMON</span>RADAR</span>
+    <span class="hdr-ver">v3.6</span>
+  </div>
+  <div class="hdr-r">
+    <span><span class="status-dot" id="dotSt"></span><span id="stTxt">INIT</span></span>
+    <div class="hdr-metric"><span class="label">SCAN</span><span class="val" id="cd">--:--</span></div>
+    <div class="hdr-metric"><span class="label">CREDITS</span><span class="val" id="cr">--</span><span class="label">/300</span></div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat" style="--stat-glow:var(--neon-cyan);--stat-color:var(--neon-cyan);--stat-shadow:var(--glow-cyan)">
+    <div class="stat-label">SCANNED</div>
+    <div class="stat-value" id="sT">-</div>
+    <div class="stat-sub" id="sTm">-</div>
+  </div>
+  <div class="stat" style="--stat-glow:var(--neon-amber);--stat-color:var(--neon-amber);--stat-shadow:var(--glow-amber)">
+    <div class="stat-label">ANOMALY</div>
+    <div class="stat-value" id="sAnomaly">0</div>
+    <div class="stat-sub">AI ANALYZED</div>
+  </div>
+  <div class="stat" style="--stat-glow:var(--neon-red);--stat-color:var(--neon-red);--stat-shadow:var(--glow-red)">
+    <div class="stat-label">SUSPICIOUS</div>
+    <div class="stat-value" id="sSuspicion">0</div>
+    <div class="stat-sub" id="sNextScan">-</div>
+  </div>
+  <div class="stat" style="--stat-glow:var(--neon-green);--stat-color:var(--neon-green);--stat-shadow:var(--glow-green)">
+    <div class="stat-label">PUSHED</div>
+    <div class="stat-value" id="sPush">0</div>
+    <div class="stat-sub" id="sPushTime">-</div>
+  </div>
+  <div class="stat" style="--stat-glow:var(--neon-purple);--stat-color:var(--neon-purple);--stat-shadow:var(--glow-purple)">
+    <div class="stat-label">LLM USAGE</div>
+    <div class="stat-value" id="sLLM">-</div>
+    <div class="stat-sub">500/MO CAP</div>
+  </div>
+  <div class="stat" style="--stat-glow:var(--neon-pink);--stat-color:var(--neon-pink);--stat-shadow:var(--glow-pink)">
+    <div class="stat-label">TOKEN RISK</div>
+    <div class="stat-value" id="sRisk">-</div>
+    <div class="stat-sub">RUG CHECKS</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab act" data-tab="scan">SCAN <span class="tab-count" id="tcScan">0</span></div>
+  <div class="tab" data-tab="push">PUSH LOG <span class="tab-count" id="tcPush">0</span></div>
+  <div class="tab" data-tab="onchain">ON-CHAIN <span class="tab-count" id="tcChain">0</span></div>
+  <div class="tab" data-tab="cot">COT TRACE</div>
+</div>
+
+<div class="main">
+  <div class="panel act" id="p-scan">
+    <div class="toolbar">
+      <span class="toolbar-title">// TIER 1 SCAN RESULTS</span>
+      <button class="btn" onclick="load()">REFRESH</button>
+    </div>
+    <div id="cards"></div>
+  </div>
+
+  <div class="panel" id="p-push">
+    <div class="toolbar">
+      <span class="toolbar-title">// PUSH HISTORY [72H]</span>
+    </div>
+    <div id="pushCards"></div>
+  </div>
+
+  <div class="panel" id="p-onchain">
+    <div class="toolbar">
+      <span class="toolbar-title">// ON-CHAIN MANIPULATION MONITOR</span>
+    </div>
+    <div id="chainPanel"></div>
+  </div>
+
+  <div class="panel" id="p-cot">
+    <div class="toolbar">
+      <span class="toolbar-title">// LLM REASONING TRACE</span>
+      <button class="btn" onclick="loadCot()">REFRESH</button>
+    </div>
+    <div id="cotPanel"></div>
+  </div>
+</div>
+
+<div class="foot">DEMONRADAR v3.6 &middot; OKX + SURF + DEEPSEEK &middot; SM CONSENSUS &middot; TOKEN RISK &middot; NEWS DENSITY &middot; COT ENGINE &middot; RESEARCH ONLY</div>
+
+<script>
+const API='/api/scan',REF=30000;let cdSec=0,riskChecked=0;
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('act'));
+  t.classList.add('act');
+  document.getElementById('p-'+t.dataset.tab).classList.add('act');
+}));
+
+async function load(){
+  try{
+    const [scanR,tier1R,pushR,chainR]=await Promise.all([
+      fetch(API).then(r=>r.json()),
+      fetch('/api/tier1').then(r=>r.json()),
+      fetch('/api/push-history').then(r=>r.json()),
+      fetch('/api/onchain-state').then(r=>r.json()),
+    ]);
+    render(scanR);renderPush(pushR);renderChain(chainR,scanR);loadCot();
+    document.getElementById('dotSt').className='status-dot';
+    document.getElementById('stTxt').textContent='ONLINE';
+    document.getElementById('stTxt').style.color='var(--neon-green)';
+  }catch{
+    document.getElementById('dotSt').className='status-dot off';
+    document.getElementById('stTxt').textContent='OFFLINE';
+    document.getElementById('stTxt').style.color='var(--neon-red)';
+  }
+}
+
+function render(d){
+  const rr=(d.reports||[]).sort((a,b)=>b.totalScore-a.totalScore).slice(0,10),m=d.meta||{};
+  document.getElementById('sT').textContent=m.tier1Count??rr.length;
+  document.getElementById('sTm').textContent=m.scanTime?new Date(m.scanTime).toLocaleString('zh-CN'):'-';
+  document.getElementById('tcScan').textContent=rr.length;
+  const ac=rr.filter(r=>r.anomalyCount>0).length;
+  document.getElementById('sAnomaly').textContent=ac;
+  document.getElementById('cr').textContent=m.creditsUsed??'--';
+  document.getElementById('sLLM').textContent=m.llmUsage!=null?m.llmUsage:'-';
+  document.getElementById('sRisk').textContent=riskChecked||'-';
+  cdSec=m.nextScanIn??3600;
+  if(!rr.length){document.getElementById('cards').innerHTML='<div class="empty">AWAITING FIRST SCAN...</div>';return}
+  document.getElementById('cards').innerHTML=rr.map(c=>{
+    const g=c.grade||'C',ph=c.phase?.phase||'unknown';
+    const sc=c.scores||{},oc=sc.onChain||{},so=sc.social||{},sq=sc.squeeze||{},cn=sc.concentration||{};
+    const cl=c.cluster||{},ch=c.candidate||{};
+    const ch24=ch.change24h,concPct=cl.maxClusterHolding;
+    const aCount=c.anomalyCount||0,aScore=c.anomalyScore||0;
+    const sqg=c.squeeze?.grade||'none';
+    const frD=sq.breakdown?.fr?.details||'-',frS=sq.breakdown?.fr?.score||0;
+    const oiD=sq.breakdown?.oi?.details||'-';
+    const accent=g==='S'?'var(--neon-red)':g==='A'?'var(--neon-amber)':g==='B'?'var(--neon-green)':'var(--text-dim)';
+    return `<div class="card" style="--card-accent:${accent}">
+  <div class="card-head">
+    <div class="card-head-l">
+      <div class="grade grade-${g}">${g}</div>
+      <span class="symbol">${ch.symbol||'?'}</span>
+      ${ch.lastPrice?`<span class="price">$${Number(ch.lastPrice).toPrecision(4)}</span>`:''}
+      ${ch24!==undefined?`<span class="change ${ch24>0?'up':'down'}">${ch24>0?'+':''}${ch24.toFixed(1)}%</span>`:''}
+      ${aCount>0?`<span class="tag tag-anomaly ${aScore<6?'warn':''}">!${aCount}(${aScore})</span>`:''}
+    </div>
+    <div class="card-head-r">
+      <span class="score" style="color:${accent};text-shadow:0 0 10px ${accent}">${c.totalScore}</span>
+      <span class="tag tag-phase">${ph.replace(/ /g,'-')}</span>
+    </div>
+  </div>
+  <div class="progress"><div class="progress-fill" style="width:${Math.min(100,c.totalScore)}%;background:${accent};box-shadow:0 0 6px ${accent}"></div></div>
+  <div class="card-body">
+    <div class="module">
+      <div class="module-head">ON-CHAIN <span class="ms">${oc.score||0}/30</span></div>
+      <div class="module-row"><span class="k">Holders</span><span class="v">${oc.details?.holderCount||'-'}</span></div>
+      <div class="module-row"><span class="k">DEX Vol</span><span class="v">${oc.details?.dexVolume24h?'$'+(oc.details.dexVolume24h/1e6).toFixed(1)+'M':'-'}</span></div>
+      <div class="module-row"><span class="k">Smart $</span><span class="v ${oc.details?.smartMoneyCount>0?'v-up':''}">${oc.details?.smartMoneyCount||0}</span></div>
+    </div>
+    <div class="module">
+      <div class="module-head">DERIV <span class="ms">${sq.normalizedScore||0}/30</span></div>
+      <div class="module-row"><span class="k">FR</span><span class="v ${frS>0?'v-up':frS<0?'v-down':''}">${frD}</span></div>
+      <div class="module-row"><span class="k">OI</span><span class="v v-muted">${oiD}</span></div>
+      <div class="module-row"><span class="k">Squeeze</span><span class="v ${sqg==='extreme'?'v-down':sqg==='high'?'v-warn':'v-muted'}">${sqg==='none'?'-':sqg.toUpperCase()}</span></div>
+    </div>
+    <div class="module">
+      <div class="module-head">SOCIAL <span class="ms">${so.score||0}/25</span></div>
+      <div class="module-row"><span class="k">Mentions</span><span class="v">${so.details?.socialPostCount||'-'}</span></div>
+      <div class="module-row"><span class="k">Sentiment</span><span class="v v-muted">${so.details?.sentiment||'-'}</span></div>
+    </div>
+    <div class="module">
+      <div class="module-head">CONTROL <span class="ms" style="color:${cn.score<0?'var(--neon-red)':'var(--neon-green)'}">${cn.score||0}/±15</span></div>
+      <div class="module-row"><span class="k">Top Grp</span><span class="v ${(concPct||0)>40?'v-down':(concPct||0)>20?'v-warn':'v-up'}">${concPct!==undefined?concPct.toFixed(1)+'%':'-'}</span></div>
+      <div class="module-row"><span class="k">Risk</span><span class="v">${cl.riskLevel||'-'}</span></div>
+      <div class="module-row"><span class="k">Source</span><span class="v v-muted">${(ch.source||'').replace(/_/g,' ')}</span></div>
+    </div>
+  </div>
+</div>`}).join('');
+}
+
+function renderPush(pushes){
+  if(!pushes||!pushes.length){
+    document.getElementById('pushCards').innerHTML='<div class="empty">NO PUSH RECORDS</div>';
+    document.getElementById('tcPush').textContent='0';return;
+  }
+  document.getElementById('sPush').textContent=pushes.length;
+  document.getElementById('tcPush').textContent=pushes.length;
+  const last=pushes[pushes.length-1];
+  document.getElementById('sPushTime').textContent=last?new Date(last.timestamp).toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'-';
+  document.getElementById('pushCards').innerHTML=pushes.slice().reverse().map(p=>{
+    const frTxt=p.fundingRate!=null?((p.fundingRate*100).toFixed(4)+'%/8h'):'-';
+    const isSM=p.anomalyTypes?.some(t=>t.startsWith('sm_consensus'));
+    const isSusp=p.anomalyTypes?.includes('on_chain_manipulation');
+    const cls=isSusp?'suspicion':isSM?'sm-push':'normal';
+    const tags=[
+      p.anomalyTypes?.includes('sm_consensus_strong')?'<span class="tag tag-sm strong">SM CONSENSUS</span>':'',
+      p.anomalyTypes?.includes('sm_consensus_moderate')?'<span class="tag tag-sm">SM FORMING</span>':'',
+      p.anomalyTypes?.includes('rug_risk')?'<span class="tag tag-risk">RUG RISK</span>':'',
+      p.anomalyTypes?.includes('news_density')?'<span class="tag tag-news">NEWS DENSE</span>':'',
+    ].filter(Boolean).join(' ');
+    return `<div class="push-card ${cls}">
+  <div class="push-title">${p.title||'-'} ${tags}</div>
+  <div class="push-meta">${new Date(p.timestamp).toLocaleString('zh-CN')} // ${p.symbol}</div>
+  <div class="push-conclusion">${p.conclusion||'-'}</div>
+  <div class="push-metrics">
+    <span>$${p.price||'?'}</span>
+    <span>24h ${(p.priceChange24h||0).toFixed(1)}%</span>
+    <span>FR ${frTxt}</span>
+    <span>SCORE ${p.anomalyScore||'-'}</span>
+  </div>
+</div>`}).join('');
+}
+
+function renderChain(chainData){
+  const suspicious=chainData?.suspiciousTokens||[];
+  const lastScan=chainData?.lastFullScan;
+  document.getElementById('sSuspicion').textContent=suspicious.length;
+  document.getElementById('tcChain').textContent=suspicious.length;
+  if(lastScan){
+    const next=new Date(new Date(lastScan).getTime()+8*3600000);
+    document.getElementById('sNextScan').textContent='NEXT '+next.toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  }
+  let html=`<div class="chain-box">
+    <h3>SCHEDULE</h3>
+    <div class="chain-row"><span>Last full scan</span><span class="v">${lastScan?new Date(lastScan).toLocaleString('zh-CN'):'NOT YET'}</span></div>
+    <div class="chain-row"><span>Full scan freq</span><span class="v">8H</span></div>
+    <div class="chain-row"><span>Suspicious track</span><span class="v">2H</span></div>
+    <div class="chain-row"><span>Active suspicious</span><span class="v" style="color:${suspicious.length?'var(--neon-red)':'var(--neon-green)'}">${suspicious.length} TOKENS</span></div>
+  </div>`;
+  if(suspicious.length>0){
+    html+=suspicious.map(s=>`<div class="push-card suspicion">
+  <div class="push-title">${s.symbol} SUSPICIOUS</div>
+  <div class="push-meta">Last check: ${new Date(s.lastChecked).toLocaleString('zh-CN')}</div>
+  <div class="push-conclusion">Multiple transfer relations among top holders. Potential wash trading.</div>
+</div>`).join('');
+  }else{
+    html+='<div class="empty">NO SUSPICIOUS TOKENS DETECTED</div>';
+  }
+  document.getElementById('chainPanel').innerHTML=html;
+}
+
+async function loadCot(){
+  try{
+    const traces=await fetch('/api/cot-traces').then(r=>r.json());
+    renderCot(traces);
+  }catch{document.getElementById('cotPanel').innerHTML='<div class="empty">LOAD FAILED</div>'}
+}
+
+function renderCot(traces){
+  if(!traces||!traces.length){
+    document.getElementById('cotPanel').innerHTML='<div class="empty">NO REASONING TRACES (TRIGGERS ON ANOMALY)</div>';return;
+  }
+  document.getElementById('cotPanel').innerHTML=traces.map(t=>{
+    const confColor=t.confidenceScore>=70?'var(--neon-green)':t.confidenceScore>=40?'var(--neon-amber)':'var(--neon-red)';
+    const steps=(t.cotTrace||[]).map(s=>{
+      const match=s.match(/^\[([^\]]+)\]\s*(.*)/s)||['','',s];
+      return `<div class="cot-step"><div class="cot-step-label">${match[1]}</div><div class="cot-step-content">${match[2]}</div></div>`;
+    }).join('');
+    return `<div class="cot-card">
+  <div class="cot-head">
+    <div class="cot-title">${t.title||t.symbol}</div>
+    <div class="cot-score" style="border-color:${confColor};color:${confColor}">CONF ${t.confidenceScore||'?'}</div>
+  </div>
+  ${steps}
+  <div class="cot-meta"><span>Conclusion: ${t.conclusion||'-'}</span>${t.expectedMove?`<span>Expected: ${t.expectedMove}</span>`:''}</div>
+</div>`}).join('');
+}
+
+setInterval(()=>{if(cdSec>0)cdSec--;const m=Math.floor(cdSec/60),s=cdSec%60;document.getElementById('cd').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`},1000);
+load();setInterval(load,REF);
+</script>
+</body>
+</html>
